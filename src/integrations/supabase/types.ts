@@ -10,54 +10,51 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "14.5"
   }
   public: {
     Tables: {
       agendamentos: {
         Row: {
-          agendado_por_ia: boolean | null
-          atualizado_em: string | null
-          clinica_id: string | null
-          criado_em: string | null
+          agendado_por_ia: boolean
+          clinica_id: string
+          criado_em: string
           data_hora: string
           duracao_minutos: number | null
           id: string
           observacoes: string | null
           paciente_id: string | null
           procedimento: string
-          status: string | null
-          unidade_id: string | null
+          status: Database["public"]["Enums"]["agendamento_status"]
+          updated_at: string
           valor: number | null
         }
         Insert: {
-          agendado_por_ia?: boolean | null
-          atualizado_em?: string | null
-          clinica_id?: string | null
-          criado_em?: string | null
+          agendado_por_ia?: boolean
+          clinica_id: string
+          criado_em?: string
           data_hora: string
           duracao_minutos?: number | null
           id?: string
           observacoes?: string | null
           paciente_id?: string | null
           procedimento: string
-          status?: string | null
-          unidade_id?: string | null
+          status?: Database["public"]["Enums"]["agendamento_status"]
+          updated_at?: string
           valor?: number | null
         }
         Update: {
-          agendado_por_ia?: boolean | null
-          atualizado_em?: string | null
-          clinica_id?: string | null
-          criado_em?: string | null
+          agendado_por_ia?: boolean
+          clinica_id?: string
+          criado_em?: string
           data_hora?: string
           duracao_minutos?: number | null
           id?: string
           observacoes?: string | null
           paciente_id?: string | null
           procedimento?: string
-          status?: string | null
-          unidade_id?: string | null
+          status?: Database["public"]["Enums"]["agendamento_status"]
+          updated_at?: string
           valor?: number | null
         }
         Relationships: [
@@ -73,13 +70,6 @@ export type Database = {
             columns: ["paciente_id"]
             isOneToOne: false
             referencedRelation: "pacientes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "agendamentos_unidade_id_fkey"
-            columns: ["unidade_id"]
-            isOneToOne: false
-            referencedRelation: "unidades"
             referencedColumns: ["id"]
           },
         ]
@@ -118,73 +108,67 @@ export type Database = {
       }
       clinicas: {
         Row: {
-          ativo: boolean | null
-          atualizado_em: string | null
-          criado_em: string | null
+          ativo: boolean
+          created_at: string
           endereco: string | null
           horario_abertura: string | null
           horario_fechamento: string | null
           id: string
           nome: string
-          plano: string | null
           telefone: string | null
+          updated_at: string
         }
         Insert: {
-          ativo?: boolean | null
-          atualizado_em?: string | null
-          criado_em?: string | null
+          ativo?: boolean
+          created_at?: string
           endereco?: string | null
           horario_abertura?: string | null
           horario_fechamento?: string | null
           id?: string
           nome: string
-          plano?: string | null
           telefone?: string | null
+          updated_at?: string
         }
         Update: {
-          ativo?: boolean | null
-          atualizado_em?: string | null
-          criado_em?: string | null
+          ativo?: boolean
+          created_at?: string
           endereco?: string | null
           horario_abertura?: string | null
           horario_fechamento?: string | null
           id?: string
           nome?: string
-          plano?: string | null
           telefone?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
       configuracoes_ia: {
         Row: {
-          atualizado_em: string | null
-          clinica_id: string | null
-          criado_em: string | null
+          clinica_id: string
+          created_at: string
           guardrails: string | null
           id: string
-          parametros_negociacao: Json | null
           scripts_pnl: string | null
           tom_voz: string | null
+          updated_at: string
         }
         Insert: {
-          atualizado_em?: string | null
-          clinica_id?: string | null
-          criado_em?: string | null
+          clinica_id: string
+          created_at?: string
           guardrails?: string | null
           id?: string
-          parametros_negociacao?: Json | null
           scripts_pnl?: string | null
           tom_voz?: string | null
+          updated_at?: string
         }
         Update: {
-          atualizado_em?: string | null
-          clinica_id?: string | null
-          criado_em?: string | null
+          clinica_id?: string
+          created_at?: string
           guardrails?: string | null
           id?: string
-          parametros_negociacao?: Json | null
           scripts_pnl?: string | null
           tom_voz?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
@@ -196,155 +180,45 @@ export type Database = {
           },
         ]
       }
-      conversas: {
-        Row: {
-          clinica_id: string | null
-          conteudo: string | null
-          created_at: string | null
-          direcao: string | null
-          id: string
-          paciente_nome: string | null
-          paciente_telefone: string
-          status: string | null
-          tipo_mensagem: string | null
-        }
-        Insert: {
-          clinica_id?: string | null
-          conteudo?: string | null
-          created_at?: string | null
-          direcao?: string | null
-          id?: string
-          paciente_nome?: string | null
-          paciente_telefone: string
-          status?: string | null
-          tipo_mensagem?: string | null
-        }
-        Update: {
-          clinica_id?: string | null
-          conteudo?: string | null
-          created_at?: string | null
-          direcao?: string | null
-          id?: string
-          paciente_nome?: string | null
-          paciente_telefone?: string
-          status?: string | null
-          tipo_mensagem?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "conversas_clinica_id_fkey"
-            columns: ["clinica_id"]
-            isOneToOne: false
-            referencedRelation: "clinicas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      Diagnosticos: {
-        Row: {
-          agendamentos_dia: number | null
-          canais_agendamento: string | null
-          cidade: string | null
-          consultas_mensais: number | null
-          created_at: string
-          email: string | null
-          especialidade: string | null
-          estado: string | null
-          "hemorragia_ estimada": number | null
-          id: number
-          medicos: number | null
-          no_show_rate: number | null
-          nome: string | null
-          nome_clinica: string | null
-          partner_id: string | null
-          staff_agendamento: number | null
-          ticket_medio: number | null
-          unidades: number | null
-          whatsapp: string | null
-        }
-        Insert: {
-          agendamentos_dia?: number | null
-          canais_agendamento?: string | null
-          cidade?: string | null
-          consultas_mensais?: number | null
-          created_at?: string
-          email?: string | null
-          especialidade?: string | null
-          estado?: string | null
-          "hemorragia_ estimada"?: number | null
-          id?: number
-          medicos?: number | null
-          no_show_rate?: number | null
-          nome?: string | null
-          nome_clinica?: string | null
-          partner_id?: string | null
-          staff_agendamento?: number | null
-          ticket_medio?: number | null
-          unidades?: number | null
-          whatsapp?: string | null
-        }
-        Update: {
-          agendamentos_dia?: number | null
-          canais_agendamento?: string | null
-          cidade?: string | null
-          consultas_mensais?: number | null
-          created_at?: string
-          email?: string | null
-          especialidade?: string | null
-          estado?: string | null
-          "hemorragia_ estimada"?: number | null
-          id?: number
-          medicos?: number | null
-          no_show_rate?: number | null
-          nome?: string | null
-          nome_clinica?: string | null
-          partner_id?: string | null
-          staff_agendamento?: number | null
-          ticket_medio?: number | null
-          unidades?: number | null
-          whatsapp?: string | null
-        }
-        Relationships: []
-      }
       fila_espera: {
         Row: {
-          atualizado_em: string | null
-          clinica_id: string | null
-          criado_em: string | null
+          clinica_id: string
+          created_at: string
           id: string
           paciente_id: string | null
           procedimento: string
           score: number | null
-          status: string | null
+          status: Database["public"]["Enums"]["fila_status"]
           tempo_espera_minutos: number | null
           ticket_estimado: number | null
-          urgencia: string | null
+          updated_at: string
+          urgencia: Database["public"]["Enums"]["fila_urgencia"]
         }
         Insert: {
-          atualizado_em?: string | null
-          clinica_id?: string | null
-          criado_em?: string | null
+          clinica_id: string
+          created_at?: string
           id?: string
           paciente_id?: string | null
           procedimento: string
           score?: number | null
-          status?: string | null
+          status?: Database["public"]["Enums"]["fila_status"]
           tempo_espera_minutos?: number | null
           ticket_estimado?: number | null
-          urgencia?: string | null
+          updated_at?: string
+          urgencia?: Database["public"]["Enums"]["fila_urgencia"]
         }
         Update: {
-          atualizado_em?: string | null
-          clinica_id?: string | null
-          criado_em?: string | null
+          clinica_id?: string
+          created_at?: string
           id?: string
           paciente_id?: string | null
           procedimento?: string
           score?: number | null
-          status?: string | null
+          status?: Database["public"]["Enums"]["fila_status"]
           tempo_espera_minutos?: number | null
           ticket_estimado?: number | null
-          urgencia?: string | null
+          updated_at?: string
+          urgencia?: Database["public"]["Enums"]["fila_urgencia"]
         }
         Relationships: [
           {
@@ -363,63 +237,25 @@ export type Database = {
           },
         ]
       }
-      leads: {
-        Row: {
-          clinic_name: string
-          created_at: string
-          doctor_name: string | null
-          id: string
-          partner_id: string | null
-          revenue_loss_estimated: number | null
-          status: string | null
-        }
-        Insert: {
-          clinic_name: string
-          created_at?: string
-          doctor_name?: string | null
-          id?: string
-          partner_id?: string | null
-          revenue_loss_estimated?: number | null
-          status?: string | null
-        }
-        Update: {
-          clinic_name?: string
-          created_at?: string
-          doctor_name?: string | null
-          id?: string
-          partner_id?: string | null
-          revenue_loss_estimated?: number | null
-          status?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "leads_partner_id_fkey"
-            columns: ["partner_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       logs: {
         Row: {
           categoria: string
-          clinica_id: string | null
-          criado_em: string | null
+          clinica_id: string
+          criado_em: string
           id: string
           mensagem: string
         }
         Insert: {
           categoria: string
-          clinica_id?: string | null
-          criado_em?: string | null
+          clinica_id: string
+          criado_em?: string
           id?: string
           mensagem: string
         }
         Update: {
           categoria?: string
-          clinica_id?: string | null
-          criado_em?: string | null
+          clinica_id?: string
+          criado_em?: string
           id?: string
           mensagem?: string
         }
@@ -435,37 +271,37 @@ export type Database = {
       }
       pacientes: {
         Row: {
-          atualizado_em: string | null
-          clinica_id: string | null
-          criado_em: string | null
+          clinica_id: string
+          created_at: string
           email: string | null
-          historico_faltas: number | null
+          historico_faltas: number
           id: string
           nome: string
           telefone: string | null
-          ticket_medio: number | null
+          ultima_consulta: string | null
+          updated_at: string
         }
         Insert: {
-          atualizado_em?: string | null
-          clinica_id?: string | null
-          criado_em?: string | null
+          clinica_id: string
+          created_at?: string
           email?: string | null
-          historico_faltas?: number | null
+          historico_faltas?: number
           id?: string
           nome: string
           telefone?: string | null
-          ticket_medio?: number | null
+          ultima_consulta?: string | null
+          updated_at?: string
         }
         Update: {
-          atualizado_em?: string | null
-          clinica_id?: string | null
-          criado_em?: string | null
+          clinica_id?: string
+          created_at?: string
           email?: string | null
-          historico_faltas?: number | null
+          historico_faltas?: number
           id?: string
           nome?: string
           telefone?: string | null
-          ticket_medio?: number | null
+          ultima_consulta?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
@@ -477,146 +313,39 @@ export type Database = {
           },
         ]
       }
-      profiles: {
-        Row: {
-          company_name: string | null
-          created_at: string
-          full_name: string | null
-          id: string
-          stripe_account_id: string | null
-          stripe_status: string | null
-        }
-        Insert: {
-          company_name?: string | null
-          created_at?: string
-          full_name?: string | null
-          id: string
-          stripe_account_id?: string | null
-          stripe_status?: string | null
-        }
-        Update: {
-          company_name?: string | null
-          created_at?: string
-          full_name?: string | null
-          id?: string
-          stripe_account_id?: string | null
-          stripe_status?: string | null
-        }
-        Relationships: []
-      }
-      sales_materials: {
-        Row: {
-          category: string | null
-          created_at: string
-          description: string | null
-          file_url: string | null
-          id: string
-          title: string
-        }
-        Insert: {
-          category?: string | null
-          created_at?: string
-          description?: string | null
-          file_url?: string | null
-          id?: string
-          title: string
-        }
-        Update: {
-          category?: string | null
-          created_at?: string
-          description?: string | null
-          file_url?: string | null
-          id?: string
-          title?: string
-        }
-        Relationships: []
-      }
-      unidades: {
-        Row: {
-          ativo: boolean | null
-          clinica_id: string | null
-          criado_em: string | null
-          endereco: string | null
-          id: string
-          nome: string
-          telefone: string | null
-        }
-        Insert: {
-          ativo?: boolean | null
-          clinica_id?: string | null
-          criado_em?: string | null
-          endereco?: string | null
-          id?: string
-          nome: string
-          telefone?: string | null
-        }
-        Update: {
-          ativo?: boolean | null
-          clinica_id?: string | null
-          criado_em?: string | null
-          endereco?: string | null
-          id?: string
-          nome?: string
-          telefone?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "unidades_clinica_id_fkey"
-            columns: ["clinica_id"]
-            isOneToOne: false
-            referencedRelation: "clinicas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      user_roles: {
-        Row: {
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Insert: {
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Update: {
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
       whatsapp_conexoes: {
         Row: {
-          aguardando_resposta: number | null
-          atualizado_em: string | null
-          clinica_id: string | null
-          conversas_finalizadas: number | null
+          aguardando_resposta: number
+          clinica_id: string
+          conversas_finalizadas: number
+          created_at: string
           id: string
-          instancia_id: string | null
-          mensagens_hoje: number | null
-          status: string | null
+          mensagens_hoje: number
+          qr_code: string | null
+          status: Database["public"]["Enums"]["whatsapp_status"]
+          updated_at: string
         }
         Insert: {
-          aguardando_resposta?: number | null
-          atualizado_em?: string | null
-          clinica_id?: string | null
-          conversas_finalizadas?: number | null
+          aguardando_resposta?: number
+          clinica_id: string
+          conversas_finalizadas?: number
+          created_at?: string
           id?: string
-          instancia_id?: string | null
-          mensagens_hoje?: number | null
-          status?: string | null
+          mensagens_hoje?: number
+          qr_code?: string | null
+          status?: Database["public"]["Enums"]["whatsapp_status"]
+          updated_at?: string
         }
         Update: {
-          aguardando_resposta?: number | null
-          atualizado_em?: string | null
-          clinica_id?: string | null
-          conversas_finalizadas?: number | null
+          aguardando_resposta?: number
+          clinica_id?: string
+          conversas_finalizadas?: number
+          created_at?: string
           id?: string
-          instancia_id?: string | null
-          mensagens_hoje?: number | null
-          status?: string | null
+          mensagens_hoje?: number
+          qr_code?: string | null
+          status?: Database["public"]["Enums"]["whatsapp_status"]
+          updated_at?: string
         }
         Relationships: [
           {
@@ -633,24 +362,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
+      get_user_primary_clinic: { Args: { _user_id: string }; Returns: string }
+      has_clinic_access: {
+        Args: { _clinica_id: string; _user_id: string }
         Returns: boolean
       }
-      user_clinica_ids: { Args: { _user_id: string }; Returns: string[] }
     }
     Enums: {
-      app_role: "admin" | "user"
-      status_pipeline:
-        | "novo"
-        | "contatado"
-        | "qualificado"
-        | "proposta"
-        | "fechado"
-        | "perdido"
+      agendamento_status:
+        | "confirmado"
+        | "pendente"
+        | "em_andamento"
+        | "concluido"
+        | "cancelado"
+        | "realizado"
+      fila_status: "aguardando" | "contatado" | "agendado" | "desistiu"
+      fila_urgencia: "baixa" | "media" | "alta" | "critica"
+      whatsapp_status: "desconectado" | "conectando" | "conectado"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -778,15 +506,17 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
-      status_pipeline: [
-        "novo",
-        "contatado",
-        "qualificado",
-        "proposta",
-        "fechado",
-        "perdido",
+      agendamento_status: [
+        "confirmado",
+        "pendente",
+        "em_andamento",
+        "concluido",
+        "cancelado",
+        "realizado",
       ],
+      fila_status: ["aguardando", "contatado", "agendado", "desistiu"],
+      fila_urgencia: ["baixa", "media", "alta", "critica"],
+      whatsapp_status: ["desconectado", "conectando", "conectado"],
     },
   },
 } as const
