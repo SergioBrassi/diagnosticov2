@@ -74,6 +74,71 @@ export type Database = {
           },
         ]
       }
+      clinic_data_points: {
+        Row: {
+          agendamentos_dia: number
+          auto_fills_cancellations: boolean | null
+          canais_agendamento: string[] | null
+          clinica_id: string
+          consultas_mensais: number | null
+          created_at: string
+          id: string
+          investimento_marketing: number | null
+          medicos: number
+          no_show_rate: number | null
+          predicts_no_show: boolean | null
+          prospect_id: string | null
+          responds_in_30s: boolean | null
+          staff_agendamento: number | null
+          ticket_medio: number
+          updated_at: string
+        }
+        Insert: {
+          agendamentos_dia?: number
+          auto_fills_cancellations?: boolean | null
+          canais_agendamento?: string[] | null
+          clinica_id: string
+          consultas_mensais?: number | null
+          created_at?: string
+          id?: string
+          investimento_marketing?: number | null
+          medicos?: number
+          no_show_rate?: number | null
+          predicts_no_show?: boolean | null
+          prospect_id?: string | null
+          responds_in_30s?: boolean | null
+          staff_agendamento?: number | null
+          ticket_medio?: number
+          updated_at?: string
+        }
+        Update: {
+          agendamentos_dia?: number
+          auto_fills_cancellations?: boolean | null
+          canais_agendamento?: string[] | null
+          clinica_id?: string
+          consultas_mensais?: number | null
+          created_at?: string
+          id?: string
+          investimento_marketing?: number | null
+          medicos?: number
+          no_show_rate?: number | null
+          predicts_no_show?: boolean | null
+          prospect_id?: string | null
+          responds_in_30s?: boolean | null
+          staff_agendamento?: number | null
+          ticket_medio?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinic_data_points_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinic_staff: {
         Row: {
           clinica_id: string
@@ -176,6 +241,78 @@ export type Database = {
             columns: ["clinica_id"]
             isOneToOne: true
             referencedRelation: "clinicas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diagnostics_results: {
+        Row: {
+          clinica_id: string
+          created_at: string
+          data_point_id: string | null
+          desperdicio_marketing: number | null
+          faturamento_atual: number | null
+          faturamento_potencial: number | null
+          governance_score: number | null
+          hemorragia_anual: number | null
+          hemorragia_diaria: number | null
+          hemorragia_ltv: number | null
+          hemorragia_mensal: number | null
+          horas_ociosas_mes: number | null
+          id: string
+          prospect_id: string | null
+          recuperavel: number | null
+          updated_at: string
+        }
+        Insert: {
+          clinica_id: string
+          created_at?: string
+          data_point_id?: string | null
+          desperdicio_marketing?: number | null
+          faturamento_atual?: number | null
+          faturamento_potencial?: number | null
+          governance_score?: number | null
+          hemorragia_anual?: number | null
+          hemorragia_diaria?: number | null
+          hemorragia_ltv?: number | null
+          hemorragia_mensal?: number | null
+          horas_ociosas_mes?: number | null
+          id?: string
+          prospect_id?: string | null
+          recuperavel?: number | null
+          updated_at?: string
+        }
+        Update: {
+          clinica_id?: string
+          created_at?: string
+          data_point_id?: string | null
+          desperdicio_marketing?: number | null
+          faturamento_atual?: number | null
+          faturamento_potencial?: number | null
+          governance_score?: number | null
+          hemorragia_anual?: number | null
+          hemorragia_diaria?: number | null
+          hemorragia_ltv?: number | null
+          hemorragia_mensal?: number | null
+          horas_ociosas_mes?: number | null
+          id?: string
+          prospect_id?: string | null
+          recuperavel?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diagnostics_results_data_point_id_fkey"
+            columns: ["data_point_id"]
+            isOneToOne: false
+            referencedRelation: "clinic_data_points"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnostics_results_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
             referencedColumns: ["id"]
           },
         ]
@@ -312,6 +449,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      prospects: {
+        Row: {
+          cidade: string | null
+          clinica_id: string
+          created_at: string
+          email: string
+          especialidade: string | null
+          estado: string | null
+          id: string
+          nome: string
+          nome_clinica: string | null
+          telefone: string | null
+          unidades: number | null
+          updated_at: string
+        }
+        Insert: {
+          cidade?: string | null
+          clinica_id: string
+          created_at?: string
+          email: string
+          especialidade?: string | null
+          estado?: string | null
+          id?: string
+          nome: string
+          nome_clinica?: string | null
+          telefone?: string | null
+          unidades?: number | null
+          updated_at?: string
+        }
+        Update: {
+          cidade?: string | null
+          clinica_id?: string
+          created_at?: string
+          email?: string
+          especialidade?: string | null
+          estado?: string | null
+          id?: string
+          nome?: string
+          nome_clinica?: string | null
+          telefone?: string | null
+          unidades?: number | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       whatsapp_conexoes: {
         Row: {

@@ -93,28 +93,71 @@ const Index = () => {
 
   const handleLeadSubmit = useCallback(() => {
     const results = calculate();
-    supabase.from("Diagnosticos").insert({
-      nome: leadData.nome,
-      email: leadData.email,
-      whatsapp: leadData.whatsapp,
-      medicos: numMedicos,
-      ticket_medio: ticketMedio,
-      agendamentos_dia: agendamentosDia,
-      nome_clinica: collectionData.nomeClinica,
-      especialidade: collectionData.especialidade,
-      unidades: collectionData.unidades,
-      estado: collectionData.estado,
-      cidade: collectionData.cidade,
-      consultas_mensais: collectionData.consultasMensais,
-      no_show_rate: results.noShowRate,
-      canais_agendamento: collectionData.canais.join(", "),
-      staff_agendamento: collectionData.staffAgendamento,
-      "hemorragia_ estimada": results.hemorragiaAnual,
-    }).then(({ error }) => {
-      if (error) console.error("Erro ao salvar diagnóstico:", error);
-    });
+    (async () => {
+      const { data: prospect, error: pErr } = await supabase
+        .from("prospects")
+        .insert({
+          nome: leadData.nome,
+          email: leadData.email,
+          telefone: leadData.whatsapp,
+          nome_clinica: collectionData.nomeClinica,
+          especialidade: collectionData.especialidade,
+          estado: collectionData.estado,
+          cidade: collectionData.cidade,
+          unidades: collectionData.unidades,
+        } as never)
+        .select()
+        .single();
+      if (pErr || !prospect) {
+        console.error("Erro ao salvar prospect:", pErr);
+        return;
+      }
+      const prospectId = (prospect as { id: string }).id;
+
+      const { data: dp, error: dErr } = await supabase
+        .from("clinic_data_points")
+        .insert({
+          prospect_id: prospectId,
+          medicos: numMedicos,
+          ticket_medio: ticketMedio,
+          agendamentos_dia: agendamentosDia,
+          investimento_marketing: investimentoMarketing,
+          consultas_mensais: collectionData.consultasMensais,
+          no_show_rate: results.noShowRate,
+          canais_agendamento: collectionData.canais,
+          staff_agendamento: collectionData.staffAgendamento,
+          predicts_no_show: governance.predictsNoShow,
+          responds_in_30s: governance.respondsIn30s,
+          auto_fills_cancellations: governance.autoFillsCancellations,
+        } as never)
+        .select()
+        .single();
+      if (dErr || !dp) {
+        console.error("Erro ao salvar data points:", dErr);
+        return;
+      }
+      const dataPointId = (dp as { id: string }).id;
+
+      const { error: rErr } = await supabase
+        .from("diagnostics_results")
+        .insert({
+          prospect_id: prospectId,
+          data_point_id: dataPointId,
+          hemorragia_diaria: results.hemorragiaDiaria,
+          hemorragia_mensal: results.hemorragiaMensal,
+          hemorragia_anual: results.hemorragiaAnual,
+          recuperavel: results.recuperavel,
+          faturamento_atual: results.faturamentoAtual,
+          faturamento_potencial: results.faturamentoPotencial,
+          desperdicio_marketing: results.desperdicioMarketing,
+          hemorragia_ltv: results.hemorragiaLTV,
+          horas_ociosas_mes: results.horasOciosasMes,
+          governance_score: results.governanceScore,
+        } as never);
+      if (rErr) console.error("Erro ao salvar resultado:", rErr);
+    })();
     setStep("processing");
-  }, [leadData, numMedicos, ticketMedio, agendamentosDia, collectionData, calculate]);
+  }, [leadData, numMedicos, ticketMedio, agendamentosDia, investimentoMarketing, collectionData, governance, calculate]);
 
   const previewMensal = agendamentosDia * 0.5 * ticketMedio * numMedicos * 22;
 
