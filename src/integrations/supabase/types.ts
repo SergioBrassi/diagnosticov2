@@ -79,7 +79,7 @@ export type Database = {
           agendamentos_dia: number
           auto_fills_cancellations: boolean | null
           canais_agendamento: string[] | null
-          clinica_id: string
+          clinica_id: string | null
           consultas_mensais: number | null
           created_at: string
           id: string
@@ -97,7 +97,7 @@ export type Database = {
           agendamentos_dia?: number
           auto_fills_cancellations?: boolean | null
           canais_agendamento?: string[] | null
-          clinica_id: string
+          clinica_id?: string | null
           consultas_mensais?: number | null
           created_at?: string
           id?: string
@@ -115,7 +115,7 @@ export type Database = {
           agendamentos_dia?: number
           auto_fills_cancellations?: boolean | null
           canais_agendamento?: string[] | null
-          clinica_id?: string
+          clinica_id?: string | null
           consultas_mensais?: number | null
           created_at?: string
           id?: string
@@ -247,7 +247,7 @@ export type Database = {
       }
       diagnostics_results: {
         Row: {
-          clinica_id: string
+          clinica_id: string | null
           created_at: string
           data_point_id: string | null
           desperdicio_marketing: number | null
@@ -265,7 +265,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          clinica_id: string
+          clinica_id?: string | null
           created_at?: string
           data_point_id?: string | null
           desperdicio_marketing?: number | null
@@ -283,7 +283,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          clinica_id?: string
+          clinica_id?: string | null
           created_at?: string
           data_point_id?: string | null
           desperdicio_marketing?: number | null
@@ -453,7 +453,7 @@ export type Database = {
       prospects: {
         Row: {
           cidade: string | null
-          clinica_id: string
+          clinica_id: string | null
           created_at: string
           email: string
           especialidade: string | null
@@ -467,7 +467,7 @@ export type Database = {
         }
         Insert: {
           cidade?: string | null
-          clinica_id: string
+          clinica_id?: string | null
           created_at?: string
           email: string
           especialidade?: string | null
@@ -481,7 +481,7 @@ export type Database = {
         }
         Update: {
           cidade?: string | null
-          clinica_id?: string
+          clinica_id?: string | null
           created_at?: string
           email?: string
           especialidade?: string | null
