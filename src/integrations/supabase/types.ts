@@ -29,6 +29,7 @@ export type Database = {
           updated_at: string
           valor: number | null
         }
+        ComputedFields: never
         Insert: {
           agendado_por_ia?: boolean
           clinica_id: string
@@ -93,6 +94,7 @@ export type Database = {
           ticket_medio: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           agendamentos_dia?: number
           auto_fills_cancellations?: boolean | null
@@ -147,6 +149,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           clinica_id: string
           created_at?: string
@@ -183,6 +186,7 @@ export type Database = {
           telefone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -217,6 +221,7 @@ export type Database = {
           tom_voz: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           clinica_id: string
           created_at?: string
@@ -245,6 +250,48 @@ export type Database = {
           },
         ]
       }
+      Diagnosticos: {
+        Row: {
+          annual_loss: number | null
+          clinic_name: string | null
+          created_at: string
+          id: string
+          lead_id: string | null
+          monthly_loss: number | null
+          partner_id: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          annual_loss?: number | null
+          clinic_name?: string | null
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          monthly_loss?: number | null
+          partner_id?: string | null
+          status?: string | null
+        }
+        Update: {
+          annual_loss?: number | null
+          clinic_name?: string | null
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          monthly_loss?: number | null
+          partner_id?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Diagnosticos_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       diagnostics_results: {
         Row: {
           clinica_id: string | null
@@ -264,6 +311,7 @@ export type Database = {
           recuperavel: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           clinica_id?: string | null
           created_at?: string
@@ -331,6 +379,7 @@ export type Database = {
           updated_at: string
           urgencia: Database["public"]["Enums"]["fila_urgencia"]
         }
+        ComputedFields: never
         Insert: {
           clinica_id: string
           created_at?: string
@@ -374,6 +423,49 @@ export type Database = {
           },
         ]
       }
+      leads: {
+        Row: {
+          company_name: string | null
+          conversions: number | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          partner_id: string | null
+          phone: string | null
+          revenue_generated: number | null
+          status: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_name?: string | null
+          conversions?: number | null
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          partner_id?: string | null
+          phone?: string | null
+          revenue_generated?: number | null
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          company_name?: string | null
+          conversions?: number | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          partner_id?: string | null
+          phone?: string | null
+          revenue_generated?: number | null
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       logs: {
         Row: {
           categoria: string
@@ -382,6 +474,7 @@ export type Database = {
           id: string
           mensagem: string
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           clinica_id: string
@@ -418,6 +511,7 @@ export type Database = {
           ultima_consulta: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           clinica_id: string
           created_at?: string
@@ -450,6 +544,110 @@ export type Database = {
           },
         ]
       }
+      partners: {
+        Row: {
+          category: string | null
+          city: string | null
+          commission_pending: number | null
+          company_name: string | null
+          conversions: number | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          is_approved: boolean | null
+          leads_generated: number | null
+          notes: string | null
+          partner_id: string | null
+          phone: string | null
+          ref_link: string | null
+          revenue_generated: number | null
+          roi_campaigns: number | null
+          role: string | null
+          state: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          city?: string | null
+          commission_pending?: number | null
+          company_name?: string | null
+          conversions?: number | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          is_approved?: boolean | null
+          leads_generated?: number | null
+          notes?: string | null
+          partner_id?: string | null
+          phone?: string | null
+          ref_link?: string | null
+          revenue_generated?: number | null
+          roi_campaigns?: number | null
+          role?: string | null
+          state?: string | null
+          status?: string | null
+        }
+        Update: {
+          category?: string | null
+          city?: string | null
+          commission_pending?: number | null
+          company_name?: string | null
+          conversions?: number | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          is_approved?: boolean | null
+          leads_generated?: number | null
+          notes?: string | null
+          partner_id?: string | null
+          phone?: string | null
+          ref_link?: string | null
+          revenue_generated?: number | null
+          roi_campaigns?: number | null
+          role?: string | null
+          state?: string | null
+          status?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          category: string | null
+          company_name: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          status: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          category?: string | null
+          company_name?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          category?: string | null
+          company_name?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       prospects: {
         Row: {
           cidade: string | null
@@ -465,6 +663,7 @@ export type Database = {
           unidades: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cidade?: string | null
           clinica_id?: string | null
@@ -495,6 +694,28 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       whatsapp_conexoes: {
         Row: {
           aguardando_resposta: number
@@ -507,6 +728,7 @@ export type Database = {
           status: Database["public"]["Enums"]["whatsapp_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aguardando_resposta?: number
           clinica_id: string
@@ -549,6 +771,14 @@ export type Database = {
         Args: { _clinica_id: string; _user_id: string }
         Returns: boolean
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_super_admin: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       agendamento_status:
@@ -558,6 +788,7 @@ export type Database = {
         | "concluido"
         | "cancelado"
         | "realizado"
+      app_role: "super_admin" | "admin" | "user"
       fila_status: "aguardando" | "contatado" | "agendado" | "desistiu"
       fila_urgencia: "baixa" | "media" | "alta" | "critica"
       whatsapp_status: "desconectado" | "conectando" | "conectado"
@@ -576,12 +807,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -605,11 +836,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -630,11 +861,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -655,11 +886,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -672,11 +903,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -696,6 +927,7 @@ export const Constants = {
         "cancelado",
         "realizado",
       ],
+      app_role: ["super_admin", "admin", "user"],
       fila_status: ["aguardando", "contatado", "agendado", "desistiu"],
       fila_urgencia: ["baixa", "media", "alta", "critica"],
       whatsapp_status: ["desconectado", "conectando", "conectado"],
