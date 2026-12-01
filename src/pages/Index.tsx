@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import InputSlider from "@/components/InputSlider";
@@ -41,6 +41,10 @@ const Index = () => {
     email: "",
     whatsapp: "",
   });
+  const [honeypot, setHoneypot] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const formStartedAtRef = useRef<number>(Date.now());
 
   const calculate = useCallback(() => {
     const noShowMidpoint = NO_SHOW_RANGES[collectionData.noShowIndex].midpoint;
@@ -91,73 +95,75 @@ const Index = () => {
 
   const handleProcessingComplete = useCallback(() => setStep("diagnosis"), []);
 
-  const handleLeadSubmit = useCallback(() => {
-    const results = calculate();
-    (async () => {
-      const { data: prospect, error: pErr } = await supabase
-        .from("prospects")
-        .insert({
-          nome: leadData.nome,
-          email: leadData.email,
-          telefone: leadData.whatsapp,
-          nome_clinica: collectionData.nomeClinica,
-          especialidade: collectionData.especialidade,
-          estado: collectionData.estado,
-          cidade: collectionData.cidade,
-          unidades: collectionData.unidades,
-        } as never)
-        .select()
-        .single();
-      if (pErr || !prospect) {
-        console.error("Erro ao salvar prospect:", pErr);
+  const handleLeadSubmit = useCallback(async () => {
+    if (isSubmitting) return;
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke("submit-diagnostic", {
+        body: {
+          lead: {
+            nome: leadData.nome,
+            email: leadData.email,
+            whatsapp: leadData.whatsapp,
+          },
+          clinic: {
+            nomeClinica: collectionData.nomeClinica,
+            especialidade: collectionData.especialidade,
+            unidades: collectionData.unidades,
+            estado: collectionData.estado,
+            cidade: collectionData.cidade,
+            consultasMensais: collectionData.consultasMensais,
+            noShowIndex: collectionData.noShowIndex,
+            canais: collectionData.canais,
+            staffAgendamento: collectionData.staffAgendamento,
+          },
+          financial: {
+            numMedicos,
+            ticketMedio,
+            agendamentosDia,
+            investimentoMarketing,
+          },
+          governance,
+          antiBot: {
+            honeypot,
+            elapsedMs: Math.max(0, Date.now() - formStartedAtRef.current),
+          },
+        },
+      });
+
+      if (error || !data?.ok) {
+        let message = "Não foi possível salvar seus dados. Verifique sua conexão e tente novamente.";
+        if (typeof data?.error === "string" && data.error.trim().length > 0) {
+          message = data.error;
+        } else if (error && "context" in error && error.context instanceof Response) {
+          const errBody = await error.context.json().catch(() => null);
+          if (typeof errBody?.error === "string" && errBody.error.trim().length > 0) {
+            message = errBody.error;
+          }
+        }
+        setSubmitError(message);
         return;
       }
-      const prospectId = (prospect as { id: string }).id;
 
-      const { data: dp, error: dErr } = await supabase
-        .from("clinic_data_points")
-        .insert({
-          prospect_id: prospectId,
-          medicos: numMedicos,
-          ticket_medio: ticketMedio,
-          agendamentos_dia: agendamentosDia,
-          investimento_marketing: investimentoMarketing,
-          consultas_mensais: collectionData.consultasMensais,
-          no_show_rate: results.noShowRate,
-          canais_agendamento: collectionData.canais,
-          staff_agendamento: collectionData.staffAgendamento,
-          predicts_no_show: governance.predictsNoShow,
-          responds_in_30s: governance.respondsIn30s,
-          auto_fills_cancellations: governance.autoFillsCancellations,
-        } as never)
-        .select()
-        .single();
-      if (dErr || !dp) {
-        console.error("Erro ao salvar data points:", dErr);
-        return;
-      }
-      const dataPointId = (dp as { id: string }).id;
-
-      const { error: rErr } = await supabase
-        .from("diagnostics_results")
-        .insert({
-          prospect_id: prospectId,
-          data_point_id: dataPointId,
-          hemorragia_diaria: results.hemorragiaDiaria,
-          hemorragia_mensal: results.hemorragiaMensal,
-          hemorragia_anual: results.hemorragiaAnual,
-          recuperavel: results.recuperavel,
-          faturamento_atual: results.faturamentoAtual,
-          faturamento_potencial: results.faturamentoPotencial,
-          desperdicio_marketing: results.desperdicioMarketing,
-          hemorragia_ltv: results.hemorragiaLTV,
-          horas_ociosas_mes: results.horasOciosasMes,
-          governance_score: results.governanceScore,
-        } as never);
-      if (rErr) console.error("Erro ao salvar resultado:", rErr);
-    })();
-    setStep("processing");
-  }, [leadData, numMedicos, ticketMedio, agendamentosDia, investimentoMarketing, collectionData, governance, calculate]);
+      setStep("processing");
+    } catch {
+      setSubmitError("Não foi possível conectar ao servidor para salvar seu diagnóstico. Tente novamente.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [
+    isSubmitting,
+    leadData,
+    collectionData,
+    numMedicos,
+    ticketMedio,
+    agendamentosDia,
+    investimentoMarketing,
+    governance,
+    honeypot,
+  ]);
 
   const previewMensal = agendamentosDia * 0.5 * ticketMedio * numMedicos * 22;
 
@@ -327,6 +333,10 @@ const Index = () => {
                 onChange={setLeadData}
                 onSubmit={handleLeadSubmit}
                 onBack={() => setStep("collect")}
+                isSubmitting={isSubmitting}
+                submitError={submitError}
+                honeypot={honeypot}
+                onHoneypotChange={setHoneypot}
               />
             </motion.div>
           )}

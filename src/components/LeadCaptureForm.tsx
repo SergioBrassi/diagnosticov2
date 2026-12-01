@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { Loader2, AlertCircle } from "lucide-react";
 
 export interface LeadData {
   nome: string;
@@ -12,6 +13,10 @@ interface LeadCaptureFormProps {
   onChange: (data: LeadData) => void;
   onSubmit: () => void;
   onBack: () => void;
+  isSubmitting: boolean;
+  submitError: string | null;
+  honeypot: string;
+  onHoneypotChange: (value: string) => void;
 }
 
 const validateEmail = (email: string) =>
@@ -29,7 +34,16 @@ const validatePhone = (phone: string) => {
   return digits.length >= 10 && digits.length <= 11;
 };
 
-const LeadCaptureForm = ({ data, onChange, onSubmit, onBack }: LeadCaptureFormProps) => {
+const LeadCaptureForm = ({
+  data,
+  onChange,
+  onSubmit,
+  onBack,
+  isSubmitting,
+  submitError,
+  honeypot,
+  onHoneypotChange,
+}: LeadCaptureFormProps) => {
   const [touched, setTouched] = useState({ nome: false, email: false, whatsapp: false });
 
   const update = (partial: Partial<LeadData>) => onChange({ ...data, ...partial });
@@ -89,6 +103,7 @@ const LeadCaptureForm = ({ data, onChange, onSubmit, onBack }: LeadCaptureFormPr
             value={data.nome}
             onChange={(e) => update({ nome: e.target.value })}
             onBlur={() => setTouched((t) => ({ ...t, nome: true }))}
+            disabled={isSubmitting}
             className={`w-full h-10 rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring ${
               errors.nome ? "border-destructive" : "border-input"
             }`}
@@ -109,6 +124,7 @@ const LeadCaptureForm = ({ data, onChange, onSubmit, onBack }: LeadCaptureFormPr
             value={data.email}
             onChange={(e) => update({ email: e.target.value })}
             onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+            disabled={isSubmitting}
             className={`w-full h-10 rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring ${
               errors.email ? "border-destructive" : "border-input"
             }`}
@@ -129,6 +145,7 @@ const LeadCaptureForm = ({ data, onChange, onSubmit, onBack }: LeadCaptureFormPr
             value={data.whatsapp}
             onChange={(e) => update({ whatsapp: formatPhone(e.target.value) })}
             onBlur={() => setTouched((t) => ({ ...t, whatsapp: true }))}
+            disabled={isSubmitting}
             className={`w-full h-10 rounded-md border bg-background px-3 py-2 text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring ${
               errors.whatsapp ? "border-destructive" : "border-input"
             }`}
@@ -138,31 +155,66 @@ const LeadCaptureForm = ({ data, onChange, onSubmit, onBack }: LeadCaptureFormPr
           )}
         </div>
 
-        <p className="text-xs text-muted-foreground text-center">
-          🔒 Seus dados estão protegidos e serão usados exclusivamente para enviar seu relatório.
+        {/* Campo honeypot invisível para proteção contra envios automatizados */}
+        <div className="sr-only" aria-hidden="true">
+          <label htmlFor="company-website">Website</label>
+          <input
+            id="company-website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => onHoneypotChange(e.target.value)}
+          />
+        </div>
+
+        {submitError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-xs sm:text-sm text-destructive"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
+        <p className="text-xs text-muted-foreground text-center leading-relaxed">
+          🔒 Os dados informados serão armazenados para gerar e enviar o seu diagnóstico e para viabilizar o contato e o agendamento informados.
         </p>
       </motion.div>
 
       <div className="flex gap-3">
         <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
+          type="button"
+          disabled={isSubmitting}
+          whileHover={!isSubmitting ? { scale: 1.02 } : {}}
+          whileTap={!isSubmitting ? { scale: 0.98 } : {}}
           onClick={onBack}
-          className="flex-1 py-4 rounded-lg font-medium text-sm border border-border text-muted-foreground hover:text-foreground hover:border-primary/50 transition-all font-mono"
+          className="flex-1 py-4 rounded-lg font-medium text-sm border border-border text-muted-foreground hover:text-foreground hover:border-primary/50 transition-all font-mono disabled:opacity-50 disabled:cursor-not-allowed"
         >
           ← Voltar
         </motion.button>
         <motion.button
-          whileHover={isValid ? { scale: 1.02 } : {}}
-          whileTap={isValid ? { scale: 0.98 } : {}}
-          onClick={isValid ? onSubmit : undefined}
-          className={`flex-[2] py-4 rounded-lg font-bold text-lg uppercase tracking-wider transition-all ${
-            isValid
+          type="button"
+          disabled={!isValid || isSubmitting}
+          whileHover={isValid && !isSubmitting ? { scale: 1.02 } : {}}
+          whileTap={isValid && !isSubmitting ? { scale: 0.98 } : {}}
+          onClick={isValid && !isSubmitting ? onSubmit : undefined}
+          className={`flex-[2] py-4 rounded-lg font-bold text-lg uppercase tracking-wider transition-all inline-flex items-center justify-center gap-2 ${
+            isValid && !isSubmitting
               ? "bg-primary text-primary-foreground glow-neon cursor-pointer"
               : "bg-secondary text-muted-foreground cursor-not-allowed"
           }`}
         >
-          Acessar Relatório de Hemorragia
+          {isSubmitting ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" />
+              Salvando diagnóstico...
+            </>
+          ) : (
+            "Acessar Relatório de Hemorragia"
+          )}
         </motion.button>
       </div>
     </motion.div>

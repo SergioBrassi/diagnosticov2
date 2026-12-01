@@ -311,7 +311,7 @@ const DiagnosisPanel = ({ data, lead, onReset }: DiagnosisPanelProps) => {
         className="text-center space-y-5"
       >
         <a
-          href="https://lp.skybluehealth.tech"
+          href="https://calendar.app.google/2H7JLY8BXZB65MUA6"
           target="_blank"
           rel="noopener noreferrer"
           className="block w-full py-5 sm:py-6 rounded-lg font-bold text-base sm:text-lg bg-[hsl(45,92%,55%)] text-[hsl(222,47%,8%)] hover:bg-[hsl(45,92%,60%)] hover:scale-[1.02] transition-all duration-200 uppercase tracking-wider text-center animate-pulse-slow shadow-[0_0_20px_hsl(45,92%,55%,0.4),0_0_60px_hsl(45,92%,55%,0.15)]"

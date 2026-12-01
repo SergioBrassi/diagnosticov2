@@ -1,1 +1,4 @@
 project_id = "winrkzzpyndbcglqsnbx"
+
+[functions.submit-diagnostic]
+verify_jwt = false
